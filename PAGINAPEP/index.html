@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Financiero de Proyectos de Ingeniería</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Análisis Financiero de Proyectos de Ingeniería</h1>
+            <p class="subtitle">Herramienta profesional para evaluación integral de proyectos - Preparación de Proyectos</p>
+            <div class="university-badge">
+                <i class="fas fa-graduation-cap"></i> Herramienta académica para ingeniería
+            </div>
+        </header>
+        
+        <!-- Sección de información del proyecto -->
+        <div class="project-report">
+            <h2 class="section-title"><i class="fas fa-project-diagram"></i> Información del Proyecto</h2>
+            <div class="form-group">
+                <label for="project-name">Nombre del Proyecto</label>
+                <input type="text" id="project-name" value="Proyecto de Inversión en Infraestructura" placeholder="Ingrese el nombre del proyecto">
+            </div>
+            <div class="form-group">
+                <label for="project-description">Descripción del Proyecto</label>
+                <textarea id="project-description" rows="3" placeholder="Describa brevemente el proyecto...">Proyecto de inversión en infraestructura tecnológica para optimización de procesos productivos.</textarea>
+            </div>
+            <div class="period-controls">
+                <div class="form-group" style="flex: 1;">
+                    <label for="project-code">Código del Proyecto</label>
+                    <input type="text" id="project-code" value="PROY-ING-2023-001" placeholder="Código único">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="project-engineer">Responsable del Proyecto</label>
+                    <input type="text" id="project-engineer" value="Ing. Juan Pérez" placeholder="Nombre del ingeniero responsable">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="project-date">Fecha de Análisis</label>
+                    <input type="date" id="project-date" value="2023-11-15">
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <section class="input-section">
+                <h2 class="section-title"><i class="fas fa-calculator"></i> Parámetros del Proyecto</h2>
+                
+                <div class="form-group">
+                    <label for="initial-investment">Inversión Inicial ($)</label>
+                    <input type="number" id="initial-investment" value="150000" min="0" step="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="discount-rate">Tasa de Descuento Anual (%)</label>
+                    <input type="number" id="discount-rate" value="12" min="0" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label>Configuración de Períodos</label>
+                    <div class="period-controls">
+                        <input type="number" id="period-count" value="5" min="1" max="20" step="1" placeholder="Cantidad">
+                        <select id="period-unit">
+                            <option value="years">Años</option>
+                            <option value="months">Meses</option>
+                            <option value="days">Días</option>
+                        </select>
+                        <button class="btn-update-flows" id="update-flows">
+                            <i class="fas fa-sync-alt"></i> Actualizar Flujos
+                        </button>
+                    </div>
+                    <div class="time-unit-info">
+                        <h4><i class="fas fa-info-circle"></i> Conversión de Tasas:</h4>
+                        <p><strong>Fórmula de conversión:</strong> Tasa del período = Tasa anual / Número de períodos por año</p>
+                        <div class="formula-box">
+                            <span class="formula">i<sub>período</sub> = i<sub>anual</sub> / n</span> donde n = 1 (años), 12 (meses), 365 (días)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="period-inputs">
+                    <h3 class="section-title"><i class="fas fa-calendar-alt"></i> Flujos de Caja del Proyecto</h3>
+                    
+                    <div class="cashflow-table-container">
+                        <table class="cashflow-table" id="cashflow-table">
+                            <thead>
+                                <tr>
+                                    <th id="period-header">Período (Año)</th>
+                                    <th>Ingresos ($)</th>
+                                    <th>Costos Fijos ($)</th>
+                                    <th>Costos Variables ($)</th>
+                                    <th>Gastos Operativos ($)</th>
+                                    <th>Flujo Neto ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cashflow-inputs">
+                                <!-- Las filas se generarán dinámicamente aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn-calculate" id="calculate">
+                        <i class="fas fa-chart-line"></i> Calcular Análisis Completo
+                    </button>
+                    <button class="btn-export" id="export">
+                        <i class="fas fa-file-export"></i> Exportar Reporte
+                    </button>
+                    <button class="btn-reset" id="reset">
+                        <i class="fas fa-redo"></i> Reiniciar
+                    </button>
+                </div>
+            </section>
+            
+            <section class="results-section">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> Resultados del Análisis</h2>
+                
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-label">Inversión Inicial</div>
+                        <div class="summary-value" id="total-investment">$150,000</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">VAN Total</div>
+                        <div class="summary-value" id="total-van">$0</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">TIR Anual</div>
+                        <div class="summary-value" id="total-tir">0%</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Período de Recuperación</div>
+                        <div class="summary-value" id="total-pri">0</div>
+                    </div>
+                </div>
+                
+                <div class="indicators-grid">
+                    <div class="indicator-card">
+                        <div class="indicator-title">
+                            <i class="fas fa-money-bill-wave"></i> Valor Actual Neto (VAN)
+                        </div>
+                        <div class="indicator-value" id="van-result">$0.00</div>
+                        <div class="indicator-description" id="van-description">
+                            <strong>Fórmula:</strong> VAN = Σ(FC<sub>t</sub> / (1 + i)<sup>t</sup>) - I<sub>0</sub>
+                            <table class="criteria-table">
+                                <tr><td>VAN > 0</td><td>Proyecto aceptable</td></tr>
+                                <tr><td>VAN = 0</td><td>Indiferente</td></tr>
+                                <tr><td>VAN < 0</td><td>Proyecto rechazado</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-card">
+                        <div class="indicator-title">
+                            <i class="fas fa-percentage"></i> Tasa Interna de Retorno (TIR)
+                        </div>
+                        <div class="indicator-value" id="tir-result">0.00%</div>
+                        <div class="indicator-description" id="tir-description">
+                            <strong>Definición:</strong> Tasa que hace VAN = 0
+                            <table class="criteria-table">
+                                <tr><td>TIR > Tasa descuento</td><td>Proyecto aceptable</td></tr>
+                                <tr><td>TIR = Tasa descuento</td><td>Indiferente</td></tr>
+                                <tr><td>TIR < Tasa descuento</td><td>Proyecto rechazado</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-card">
+                        <div class="indicator-title">
+                            <i class="fas fa-balance-scale"></i> Relación Beneficio/Costo (B/C)
+                        </div>
+                        <div class="indicator-value" id="bc-result">0.00</div>
+                        <div class="indicator-description" id="bc-description">
+                            <strong>Fórmula:</strong> B/C = Σ(Beneficios) / Σ(Costos)
+                            <table class="criteria-table">
+                                <tr><td>B/C > 1</td><td>Beneficios > Costos</td></tr>
+                                <tr><td>B/C = 1</td><td>Beneficios = Costos</td></tr>
+                                <tr><td>B/C < 1</td><td>Costos > Beneficios</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-card">
+                        <div class="indicator-title">
+                            <i class="fas fa-chart-bar"></i> Índice de Rentabilidad (IR)
+                        </div>
+                        <div class="indicator-value" id="ir-result">0.00</div>
+                        <div class="indicator-description" id="ir-description">
+                            <strong>Fórmula:</strong> IR = VAN / Inversión Inicial
+                            <table class="criteria-table">
+                                <tr><td>IR > 0</td><td>Proyecto rentable</td></tr>
+                                <tr><td>IR = 0</td><td>Indiferente</td></tr>
+                                <tr><td>IR < 0</td><td>No rentable</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-card">
+                        <div class="indicator-title">
+                            <i class="fas fa-clock"></i> Período de Recuperación (PRI)
+                        </div>
+                        <div class="indicator-value" id="pri-result">0.00</div>
+                        <div class="indicator-description" id="pri-description">
+                            <strong>Definición:</strong> Tiempo para recuperar inversión
+                            <table class="criteria-table">
+                                <tr><td>PRI corto</td><td>Menor riesgo</td></tr>
+                                <tr><td>PRI largo</td><td>Mayor riesgo</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-card">
+                        <div class="indicator-title">
+                            <i class="fas fa-money-bill-wave"></i> Retorno de Inversión (ROI)
+                        </div>
+                        <div class="indicator-value" id="roi-result">0.00%</div>
+                        <div class="indicator-description" id="roi-description">
+                            <strong>Fórmula:</strong> ROI = (Beneficio Neto / Inversión) × 100%
+                            <table class="criteria-table">
+                                <tr><td>ROI > 15%</td><td>Excelente</td></tr>
+                                <tr><td>ROI 10-15%</td><td>Bueno</td></tr>
+                                <tr><td>ROI < 10%</td><td>Regular</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="decision-section" id="decision-section">
+                    <div class="decision-title" id="decision-title">RECOMENDACIÓN FINAL DEL PROYECTO</div>
+                    <div class="decision-description" id="decision-description">
+                        <p><strong>Calificación:</strong> <span id="project-rating">No calculado</span></p>
+                        <p><strong>Justificación:</strong> <span id="project-justification">Realice el análisis para obtener una recomendación detallada.</span></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Análisis de Sensibilidad -->
+        <div class="sensitivity-section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Análisis de Sensibilidad</h2>
+            <p>Evalúe cómo cambian los indicadores al variar parámetros clave del proyecto:</p>
+            
+            <div class="sensitivity-grid">
+                <div class="sensitivity-card">
+                    <h4><i class="fas fa-sliders-h"></i> Sensibilidad de la Tasa de Descuento</h4>
+                    <div class="form-group">
+                        <label for="sensitivity-rate">Variación de Tasa (±%)</label>
+                        <input type="number" id="sensitivity-rate" value="2" min="0" max="10" step="0.5">
+                    </div>
+                    <button class="btn-calculate" onclick="calculateSensitivity()">
+                        <i class="fas fa-calculator"></i> Calcular Sensibilidad
+                    </button>
+                    <div id="sensitivity-results"></div>
+                </div>
+                
+                <div class="sensitivity-card">
+                    <h4><i class="fas fa-money-bill-wave"></i> Sensibilidad de la Inversión</h4>
+                    <div class="form-group">
+                        <label for="sensitivity-investment">Variación de Inversión (±%)</label>
+                        <input type="number" id="sensitivity-investment" value="10" min="0" max="50" step="1">
+                    </div>
+                    <button class="btn-calculate" onclick="calculateInvestmentSensitivity()">
+                        <i class="fas fa-calculator"></i> Calcular Sensibilidad
+                    </button>
+                    <div id="investment-sensitivity-results"></div>
+                </div>
+                
+                <div class="sensitivity-card">
+                    <h4><i class="fas fa-chart-bar"></i> Análisis de Punto de Equilibrio</h4>
+                    <div class="form-group">
+                        <label for="break-even-periods">Períodos para equilibrio</label>
+                        <input type="number" id="break-even-periods" value="3" min="1" max="10" step="1">
+                    </div>
+                    <button class="btn-calculate" onclick="calculateBreakEven()">
+                        <i class="fas fa-calculator"></i> Calcular Punto de Equilibrio
+                    </button>
+                    <div id="break-even-results"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gráficos de Análisis -->
+        <div class="chart-container">
+            <h3 class="chart-title"><i class="fas fa-chart-line"></i> Gráfico de Flujos de Caja</h3>
+            <canvas id="cashflow-chart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+            <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Distribución de Indicadores Financieros</h3>
+            <canvas id="indicators-chart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+            <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Análisis de Sensibilidad del VAN</h3>
+            <canvas id="sensitivity-chart"></canvas>
+        </div>
+        
+        <!-- Explicaciones Teóricas -->
+        <section class="explanation">
+            <h3><i class="fas fa-book"></i> Fundamentos Teóricos - Preparación de Proyectos</h3>
+            
+            <div class="concept">
+                <h4><i class="fas fa-calculator"></i> Metodología de Evaluación de Proyectos</h4>
+                <p>La evaluación de proyectos de ingeniería requiere un análisis riguroso que considere:</p>
+                <ol>
+                    <li><strong>Estudio de Mercado:</strong> Demanda, competencia, precios</li>
+                    <li><strong>Estudio Técnico:</strong> Tecnología, capacidad, ubicación</li>
+                    <li><strong>Estudio Financiero:</strong> Inversiones, costos, financiamiento</li>
+                    <li><strong>Evaluación Económica:</strong> Indicadores de rentabilidad</li>
+                    <li><strong>Análisis de Riesgos:</strong> Sensibilidad, escenarios</li>
+                </ol>
+            </div>
+            
+            <div class="concept">
+                <h4><i class="fas fa-money-bill-wave"></i> Criterios de Decisión para Proyectos de Ingeniería</h4>
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th>Criterio de Aceptación</th>
+                            <th>Interpretación en Ingeniería</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>VAN</td>
+                            <td>VAN ≥ 0</td>
+                            <td>El proyecto genera valor económico neto positivo</td>
+                        </tr>
+                        <tr>
+                            <td>TIR</td>
+                            <td>TIR ≥ Tasa de corte</td>
+                            <td>Rentabilidad mayor al costo de oportunidad del capital</td>
+                        </tr>
+                        <tr>
+                            <td>B/C</td>
+                            <td>B/C ≥ 1</td>
+                            <td>Beneficios sociales/económicos mayores a costos</td>
+                        </tr>
+                        <tr>
+                            <td>PRI</td>
+                            <td>PRI ≤ Vida útil del proyecto</td>
+                            <td>Recuperación de la inversión dentro del horizonte</td>
+                        </tr>
+                        <tr>
+                            <td>ROI</td>
+                            <td>ROI ≥ ROI mínimo requerido</td>
+                            <td>Retorno adecuado considerando el riesgo del proyecto</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="concept">
+                <h4><i class="fas fa-exclamation-triangle"></i> Consideraciones Importantes en Ingeniería</h4>
+                <ul>
+                    <li><strong>Inflación:</strong> Ajustar flujos a valores reales</li>
+                    <li><strong>Impuestos:</strong> Considerar efectos fiscales</li>
+                    <li><strong>Depreciación:</strong> Incluir en análisis de costos</li>
+                    <li><strong>Financiamiento:</strong> Considerar costo de deuda y capital propio</li>
+                    <li><strong>Valor Residual:</strong> Incluir al final de vida útil</li>
+                    <li><strong>Costos de Mantenimiento:</strong> Considerar en años posteriores</li>
+                </ul>
+            </div>
+        </section>
+        
+        <footer>
+            <p>© 2023 Herramienta para Análisis de Proyectos de Ingeniería | Preparación de Proyectos</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                <i class="fas fa-exclamation-circle"></i> Esta herramienta cumple con los estándares académicos para evaluación de proyectos de ingeniería.
+                <br>Desarrollado para fines educativos - Universidad de Ingeniería
+            </p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
